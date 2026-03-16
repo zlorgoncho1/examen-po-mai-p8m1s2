@@ -1,0 +1,185 @@
+<section class="task-list-page">
+  <div class="page-header">
+    <div>
+      <h2>Tableau des taches</h2>
+      <p *ngIf="!loading && !errorMessage">{{ summary }}</p>
+    </div>
+
+    <div class="page-actions">
+      <button type="button" class="button button--secondary" (click)="loadTasks()">
+        Rafraichir
+      </button>
+      <a routerLink="/tasks/new" class="button button--primary">Nouvelle tache</a>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="panel state-panel">
+    <p>Chargement des taches...</p>
+  </div>
+
+  <div *ngIf="!loading && errorMessage" class="panel state-panel state-panel--error">
+    <p>{{ errorMessage }}</p>
+    <button type="button" class="button button--secondary" (click)="loadTasks()">
+      Reessayer
+    </button>
+  </div>
+
+  <ng-container *ngIf="!loading && !errorMessage">
+    <p *ngIf="actionErrorMessage" class="feedback feedback--error">
+      {{ actionErrorMessage }}
+    </p>
+
+    <div *ngIf="!tasks.length" class="panel state-panel empty-state">
+      <p>Aucune tache pour le moment.</p>
+      <a routerLink="/tasks/new" class="button button--primary">Creer une tache</a>
+    </div>
+
+    <div *ngIf="tasks.length" class="kanban-board">
+      <!-- Colonne A faire -->
+      <div
+        class="kanban-column"
+        [class.kanban-column--drag-over]="dragOverColumn === 'A_FAIRE'"
+        (dragover)="onDragOver($event, 'A_FAIRE')"
+        (dragleave)="onDragLeave($event, 'A_FAIRE')"
+        (drop)="onDrop($event, 'A_FAIRE')"
+      >
+        <div class="kanban-column__header">
+          <span class="kanban-column__dot kanban-column__dot--a-faire"></span>
+          <h3>A faire</h3>
+          <span class="kanban-column__count">{{ aFaireTasks.length }}</span>
+        </div>
+
+        <div class="kanban-column__body">
+          <div
+            *ngFor="let task of aFaireTasks; trackBy: trackByTaskId"
+            class="kanban-card"
+            [class.kanban-card--dragging]="draggedTaskId === task.id"
+            draggable="true"
+            (dragstart)="onDragStart($event, task.id)"
+            (dragend)="onDragEnd()"
+          >
+            <h4>{{ task.title }}</h4>
+            <p>{{ getTaskDescription(task) }}</p>
+            <div class="kanban-card__actions">
+              <a [routerLink]="['/tasks', task.id, 'edit']" class="button button--secondary button--sm">
+                Modifier
+              </a>
+              <button
+                type="button"
+                class="button button--danger button--sm"
+                (click)="deleteTask(task.id)"
+              >
+                Supprimer
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="!aFaireTasks.length" class="kanban-column__empty">
+            <p>Aucune tache a faire</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne En cours -->
+      <div
+        class="kanban-column"
+        [class.kanban-column--drag-over]="dragOverColumn === 'EN_COURS'"
+        (dragover)="onDragOver($event, 'EN_COURS')"
+        (dragleave)="onDragLeave($event, 'EN_COURS')"
+        (drop)="onDrop($event, 'EN_COURS')"
+      >
+        <div class="kanban-column__header">
+          <span class="kanban-column__dot kanban-column__dot--en-cours"></span>
+          <h3>En cours</h3>
+          <span class="kanban-column__count">{{ enCoursTasks.length }}</span>
+        </div>
+
+        <div class="kanban-column__body">
+          <div
+            *ngFor="let task of enCoursTasks; trackBy: trackByTaskId"
+            class="kanban-card"
+            [class.kanban-card--dragging]="draggedTaskId === task.id"
+            draggable="true"
+            (dragstart)="onDragStart($event, task.id)"
+            (dragend)="onDragEnd()"
+          >
+            <h4>{{ task.title }}</h4>
+            <p>{{ getTaskDescription(task) }}</p>
+            <div class="kanban-card__actions">
+              <a [routerLink]="['/tasks', task.id, 'edit']" class="button button--secondary button--sm">
+                Modifier
+              </a>
+              <button
+                type="button"
+                class="button button--danger button--sm"
+                (click)="deleteTask(task.id)"
+              >
+                Supprimer
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="!enCoursTasks.length" class="kanban-column__empty">
+            <p>Aucune tache en cours</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne Termine -->
+      <div
+        class="kanban-column kanban-column--done"
+        [class.kanban-column--drag-over]="dragOverColumn === 'TERMINE'"
+        (dragover)="onDragOver($event, 'TERMINE')"
+        (dragleave)="onDragLeave($event, 'TERMINE')"
+        (drop)="onDrop($event, 'TERMINE')"
+      >
+        <div class="kanban-column__header">
+          <span class="kanban-column__dot kanban-column__dot--termine"></span>
+          <h3>Termine</h3>
+          <span class="kanban-column__count">{{ termineTasks.length }}</span>
+        </div>
+
+        <div class="kanban-column__body">
+          <div
+            *ngFor="let task of termineTasks; trackBy: trackByTaskId"
+            class="kanban-card kanban-card--done"
+            [class.kanban-card--dragging]="draggedTaskId === task.id"
+            draggable="true"
+            (dragstart)="onDragStart($event, task.id)"
+            (dragend)="onDragEnd()"
+          >
+            <h4>{{ task.title }}</h4>
+            <p>{{ getTaskDescription(task) }}</p>
+            <div class="kanban-card__actions">
+              <a [routerLink]="['/tasks', task.id, 'edit']" class="button button--secondary button--sm">
+                Modifier
+              </a>
+              <button
+                type="button"
+                class="button button--danger button--sm"
+                (click)="deleteTask(task.id)"
+              >
+                Supprimer
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="!termineTasks.length" class="kanban-column__empty">
+            <p>Aucune tache terminee</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <app-confirm-modal
+    [visible]="showDeleteModal"
+    title="Supprimer la tache"
+    message="Etes-vous sur de vouloir supprimer cette tache ?"
+    confirmLabel="Supprimer"
+    cancelLabel="Annuler"
+    variant="danger"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  ></app-confirm-modal>
+</section>

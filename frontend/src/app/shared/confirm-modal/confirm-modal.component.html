@@ -1,0 +1,25 @@
+<div
+  *ngIf="visible"
+  class="modal-backdrop"
+  (click)="onBackdropClick($event)"
+>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <h3>{{ title }}</h3>
+    <p>{{ message }}</p>
+
+    <div class="modal-actions">
+      <button type="button" class="button button--secondary" (click)="onCancel()">
+        {{ cancelLabel }}
+      </button>
+      <button
+        type="button"
+        class="button"
+        [class.button--danger]="variant === 'danger'"
+        [class.button--primary]="variant === 'primary'"
+        (click)="onConfirm()"
+      >
+        {{ confirmLabel }}
+      </button>
+    </div>
+  </div>
+</div>

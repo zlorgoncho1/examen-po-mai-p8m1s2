@@ -1,0 +1,9 @@
+com\todolist\entity\Task.class
+com\todolist\entity\TaskStatus.class
+com\todolist\dto\TaskRequest.class
+com\todolist\dto\TaskResponse.class
+com\todolist\service\TaskService.class
+com\todolist\TodolistApplication.class
+com\todolist\controller\TaskController.class
+com\todolist\config\GlobalExceptionHandler.class
+com\todolist\repository\TaskRepository.class

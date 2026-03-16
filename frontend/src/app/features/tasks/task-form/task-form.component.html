@@ -1,0 +1,61 @@
+<section class="task-form-page">
+  <div *ngIf="loadingTask" class="panel state-panel">
+    <p>Chargement de la tache...</p>
+  </div>
+
+  <div *ngIf="!loadingTask" class="panel form-panel">
+    <div class="form-header">
+      <h2>{{ isEdit ? 'Modifier la tache' : 'Nouvelle tache' }}</h2>
+      <p>
+        {{ isEdit
+          ? 'Mettez a jour le titre ou la description.'
+          : 'Renseignez les informations necessaires puis enregistrez.' }}
+      </p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="task-form">
+      <label class="field" for="title">
+        <span>Titre</span>
+        <input
+          id="title"
+          type="text"
+          [(ngModel)]="taskRequest.title"
+          name="title"
+          required
+          [maxlength]="maxTitleLength"
+          placeholder="Exemple : finaliser le rapport"
+        />
+        <small>{{ taskRequest.title.length }}/{{ maxTitleLength }}</small>
+      </label>
+
+      <label class="field" for="description">
+        <span>Description</span>
+        <textarea
+          id="description"
+          [(ngModel)]="taskRequest.description"
+          name="description"
+          rows="6"
+          [maxlength]="maxDescriptionLength"
+          placeholder="Ajoutez le contexte utile."
+        ></textarea>
+        <small>{{ taskRequest.description.length }}/{{ maxDescriptionLength }}</small>
+      </label>
+
+      <p *ngIf="errorMessage" class="feedback feedback--error">
+        {{ errorMessage }}
+      </p>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="button button--primary"
+          [disabled]="loading || !taskRequest.title.trim()"
+        >
+          {{ loading ? 'Enregistrement...' : (isEdit ? 'Enregistrer' : 'Creer') }}
+        </button>
+
+        <a routerLink="/" class="button button--secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</section>
